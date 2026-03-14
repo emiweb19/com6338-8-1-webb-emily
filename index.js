@@ -4,6 +4,13 @@ const input = document.querySelector("#search");
 const displayArea = document.getElementById("display-books");
 const toReadList = document.getElementById("to-read");
 
+window.onload = () => {
+    let bookList = localStorage.getItem(titleString);
+    if (bookList !== null) {
+        toReadList.appendChild(newBook); 
+    }
+}
+
 form.onsubmit = async e => {
     e.preventDefault();
     const userQuery = input.value.trim();
@@ -13,7 +20,6 @@ form.onsubmit = async e => {
         const res = await fetch(`${bookURL}${queryString}`);
         const bookInfo = await res.json();
         showBooks(bookInfo.books);
-        console.log(JSON.stringify(bookInfo, null, 2));
     } catch(err) {
         displayArea.innerHTML = err.message
     }
@@ -24,9 +30,27 @@ const showBooks = (books) => {
         const book = bookArray[0];
         const title = book.title;
         const author = book.authors.map(({author}) => author.name).join(", ")
-    displayArea.innerHTML += `
-        <h3>${"Title:"}${title}</h3>
-        <p>${"Author:"}${author}</p>
-        `;
+    
+    const bookItem = document.createElement("div");
+    const titleEl = document.createElement("h4");
+    titleEl.textContent = title;
+    const authorEl = document.createElement("h5");
+    authorEl.textContent = author;
+    const addButton = document.createElement("div");
+    addButton.textContent = "Add to list";
+
+    addButton.onclick = () => {
+        const newBook = document.createElement("li");
+        const titleString = JSON.parse(title);
+        newBook.textContent = titleString;
+        toReadList.appendChild(newBook);
+        localStorage.setItem(titleString);
+    }
+
+    bookItem.appendChild(titleEl);
+    bookItem.appendChild(authorEl);
+    bookItem.appendChild(addButton);
+    displayArea.appendChild(bookItem);
+
     });
 }
